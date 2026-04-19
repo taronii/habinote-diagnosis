@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ダイエット習慣タイプ診断 | HABINOTE</title>
+  <meta name="description" content="20問の質問であなたのダイエット習慣タイプを診断。HABINOTEのキャラがあなたのタイプを教えてくれます。">
+  <meta property="og:title" content="ダイエット習慣タイプ診断 | HABINOTE">
+  <meta property="og:description" content="あなたに合ったダイエット習慣を8タイプで診断！">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="./assets/images/ogp.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --primary: #FF6B35;
+      --primary-light: #FF8F65;
+      --primary-dark: #E55A25;
+      --secondary: #2EC4B6;
+      --accent: #FFD166;
+      --bg: #FFF8F3;
+      --surface: #FFFFFF;
+      --text-primary: #212529;
+      --text-secondary: #6C757D;
+      --success: #06D6A0;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Noto Sans JP', sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      min-height: 100vh;
+    }
+
+    /* ── BG ── */
+    .bg-dots {
+      position: fixed; inset: 0; z-index: -1; pointer-events: none;
+      background-image:
+        radial-gradient(circle at 15% 20%, rgba(255,107,53,0.06) 0%, transparent 50%),
+        radial-gradient(circle at 85% 40%, rgba(46,196,182,0.06) 0%, transparent 50%);
+    }
+
+    /* ── Progress ── */
+    .progress { height: 8px; background: #f0f0f0; border-radius: 8px; overflow: hidden; }
+    .bar { height: 100%; width: 0; background: linear-gradient(90deg, var(--primary), var(--accent)); transition: width 0.4s ease; border-radius: 8px; }
+
+    /* ── Option Cards ── */
+    #q-options label {
+      display: flex; align-items: center; gap: 0.75rem;
+      background: var(--surface);
+      border: 2px solid #eee;
+      border-radius: 0.75rem;
+      padding: 0.875rem 1rem;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    #q-options label:hover { border-color: var(--primary-light); }
+    #q-options label.selected {
+      border-color: var(--primary);
+      background: rgba(255,107,53,0.06);
+      box-shadow: 0 4px 16px rgba(255,107,53,0.12);
+    }
+    .opt-circle {
+      width: 2rem; height: 2rem;
+      border-radius: 50%;
+      border: 2px solid #ddd;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.875rem; font-weight: 600;
+      transition: all 0.2s;
+      flex-shrink: 0;
+      color: var(--text-secondary);
+    }
+    .opt-circle.selected {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    /* ── Buttons ── */
+    .btn {
+      padding: 0.75rem 1.5rem;
+      border-radius: 9999px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      border: 2px solid #ddd;
+      background: var(--surface);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { border-color: var(--text-secondary); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      border-color: transparent;
+      flex: 1;
+    }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(255,107,53,0.3); }
+    .btn-primary:disabled { transform: none; box-shadow: none; }
+
+    /* ── Mode Cards ── */
+    .mode-card {
+      background: var(--surface);
+      border: 2px solid #eee;
+      border-radius: 1rem;
+      padding: 1.5rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-align: center;
+    }
+    .mode-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-4px);
+      box-shadow: 0 12px 30px rgba(255,107,53,0.12);
+    }
+
+    /* ── Shake ── */
+    .shake { animation: shake 0.3s; }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+
+    /* ── Confetti ── */
+    .confetti {
+      position: fixed; top: -10px;
+      width: 8px; height: 12px;
+      opacity: 0.9;
+      border-radius: 1px;
+      animation: fall linear forwards;
+      z-index: 50;
+    }
+    @keyframes fall {
+      to { transform: translateY(110vh) rotate(360deg); opacity: 0.6; }
+    }
+
+    /* ── Fade ── */
+    @keyframes fade-up {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up { animation: fade-up 0.6s ease-out both; }
+
+    /* ── Float ── */
+    @keyframes float-gentle {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+    .float { animation: float-gentle 4s ease-in-out infinite; }
+
+    /* ── Result Card ── */
+    .result-card {
+      background: var(--surface);
+      border-radius: 1.5rem;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+      overflow: hidden;
+    }
+    .advice-card {
+      background: var(--surface);
+      border: 1px solid #f0f0f0;
+      border-radius: 1rem;
+      padding: 1.25rem;
+    }
+
+    /* ── Share ── */
+    .share-btn {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      padding: 0.625rem 1.25rem;
+      border-radius: 9999px;
+      font-weight: 600; font-size: 0.875rem;
+      border: none; cursor: pointer;
+      color: #fff;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .share-btn:hover { transform: translateY(-2px); }
+    .share-x { background: #000; }
+    .share-line { background: #06C755; }
+    .share-copy { background: var(--secondary); }
+
+    /* ── App DL Banner ── */
+    .app-banner {
+      background: linear-gradient(135deg, #FFF0E6, #E8F8F7);
+      border: 2px solid rgba(255,107,53,0.15);
+      border-radius: 1rem;
+      padding: 1.5rem;
+    }
+    .app-dl-btn {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff; font-weight: 700;
+      padding: 0.875rem 2rem;
+      border-radius: 9999px; border: none; cursor: pointer;
+      text-decoration: none;
+      transition: all 0.3s ease;
+    }
+    .app-dl-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(255,107,53,0.3); }
+
+    /* ── Conic progress ── */
+    .confidence-ring {
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+    }
+    .confidence-ring::before {
+      content: "";
+      position: absolute; inset: 0;
+      border-radius: 50%;
+      background: conic-gradient(var(--acc, var(--primary)) calc(var(--pct, 0) * 1%), #eee 0);
+    }
+    .confidence-inner {
+      width: 64px; height: 64px;
+      border-radius: 50%;
+      background: var(--surface);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 1rem;
+      position: relative; z-index: 1;
+    }
+
+    .sr-only {
+      position: absolute; width: 1px; height: 1px;
+      padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0,0,0,0);
+      border: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-dots"></div>
+
+  <main class="max-w-2xl mx-auto px-4 py-8">
+    <!-- ── Header ── -->
+    <header class="mb-6">
+      <div class="flex items-center justify-between mb-4">
+        <a href="./index.html" class="text-sm font-medium" style="color: var(--primary); text-decoration: none;">← トップへ</a>
+        <h1 class="text-lg font-bold">ダイエット習慣タイプ診断</h1>
+        <div style="width: 60px"></div>
+      </div>
+      <div class="progress">
+        <div id="bar" class="bar"></div>
+      </div>
+      <p id="progress-text" class="text-xs text-right mt-1 sr-only" aria-live="polite"></p>
+    </header>
+
+    <!-- ── Mode Selection ── -->
+    <section id="mode" class="grid md:grid-cols-2 gap-4 mb-6">
+      <button class="mode-card" data-mode="quick">
+        <div class="text-3xl mb-2">⚡</div>
+        <div class="text-lg font-bold">サクッと診断</div>
+        <p class="text-sm mt-1" style="color: var(--text-secondary)">12問 / 約1分 / 精度上限70%</p>
+      </button>
+      <button class="mode-card" data-mode="detail">
+        <div class="text-3xl mb-2">🔍</div>
+        <div class="text-lg font-bold">じっくり診断</div>
+        <p class="text-sm mt-1" style="color: var(--text-secondary)">24問 / 約3分</p>
+      </button>
+    </section>
+
+    <!-- ── Question ── -->
+    <section id="question-section" class="hidden">
+      <div class="bg-white rounded-2xl p-5 shadow-sm">
+        <p id="q-counter" class="text-sm font-semibold mb-2" style="color: var(--primary)"></p>
+        <h2 id="q-title" class="text-lg font-bold mb-4 leading-relaxed"></h2>
+        <fieldset>
+          <legend class="sr-only">回答を選んでください</legend>
+          <div id="q-options" class="grid gap-2"></div>
+        </fieldset>
+        <p id="q-error" class="text-sm mt-3 font-medium" style="color: #EF476F;" hidden>選択してください</p>
+      </div>
+      <nav class="flex gap-3 mt-4">
+        <button id="prev" class="btn" disabled>戻る</button>
+        <button id="next" class="btn btn-primary">次へ</button>
+      </nav>
+    </section>
+
+    <!-- ── Result ── -->
+    <section id="result" class="hidden mt-4"></section>
+  </main>
+
+  <script src="./assets/js/questions.js"></script>
+  <script src="./assets/js/calculator.js"></script>
+  <script src="./assets/js/types.js"></script>
+  <script src="./assets/js/ui.js"></script>
+</body>
+</html>

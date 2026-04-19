@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ダイエット習慣タイプ診断 | HABINOTE</title>
+  <meta name="description" content="あなたのダイエットが続かない原因と続く方法を8つのタイプで診断。HABINOTEの可愛いキャラがあなたのタイプを教えてくれます。">
+  <meta property="og:title" content="ダイエット習慣タイプ診断 | HABINOTE">
+  <meta property="og:description" content="あなたに合ったダイエット習慣を8タイプで診断！">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="./assets/images/ogp.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --primary: #FF6B35;
+      --primary-light: #FF8F65;
+      --primary-dark: #E55A25;
+      --secondary: #2EC4B6;
+      --secondary-light: #5DD4C8;
+      --accent: #FFD166;
+      --accent-dark: #F0B830;
+      --bg: #FFF8F3;
+      --surface: #FFFFFF;
+      --text-primary: #212529;
+      --text-secondary: #6C757D;
+      --success: #06D6A0;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Noto Sans JP', sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      overflow-x: hidden;
+    }
+
+    /* ── デコレーション ── */
+    .bg-dots {
+      position: fixed; inset: 0; z-index: -1; pointer-events: none;
+      background-image:
+        radial-gradient(circle at 15% 20%, rgba(255,107,53,0.06) 0%, transparent 50%),
+        radial-gradient(circle at 85% 40%, rgba(46,196,182,0.06) 0%, transparent 50%),
+        radial-gradient(circle at 50% 80%, rgba(255,209,102,0.06) 0%, transparent 50%);
+    }
+
+    /* ── テキストグラデ ── */
+    .text-gradient {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      -webkit-background-clip: text; background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .text-gradient-teal {
+      background: linear-gradient(135deg, var(--secondary), #1FA99C);
+      -webkit-background-clip: text; background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* ── CTA ボタン ── */
+    .cta-btn {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff; font-weight: 700; font-size: 1.125rem;
+      padding: 1rem 2.5rem; border-radius: 9999px;
+      border: none; cursor: pointer;
+      box-shadow: 0 4px 20px rgba(255,107,53,0.3);
+      transition: all 0.3s ease;
+      text-decoration: none;
+      position: relative; overflow: hidden;
+    }
+    .cta-btn::before {
+      content: ""; position: absolute;
+      top: 0; left: -100%; width: 100%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
+      transition: left 0.6s ease;
+    }
+    .cta-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 30px rgba(255,107,53,0.4); }
+    .cta-btn:hover::before { left: 100%; }
+
+    .cta-btn-outline {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: transparent;
+      color: var(--primary); font-weight: 700; font-size: 1rem;
+      padding: 0.875rem 2rem; border-radius: 9999px;
+      border: 2px solid var(--primary); cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+    }
+    .cta-btn-outline:hover {
+      background: var(--primary); color: #fff;
+      transform: translateY(-2px);
+    }
+
+    /* ── カード ── */
+    .type-card {
+      background: var(--surface);
+      border: 2px solid #f0f0f0;
+      border-radius: 1rem;
+      padding: 1.5rem;
+      transition: all 0.3s ease;
+      position: relative; overflow: hidden;
+    }
+    .type-card::before {
+      content: ""; position: absolute;
+      top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--primary), var(--secondary), var(--accent));
+      transform: scaleX(0); transform-origin: left;
+      transition: transform 0.3s ease;
+    }
+    .type-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-4px);
+      box-shadow: 0 12px 30px rgba(255,107,53,0.12);
+    }
+    .type-card:hover::before { transform: scaleX(1); }
+
+    /* ── 共感チップ ── */
+    .empathy-chip {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: rgba(255,107,53,0.08);
+      border: 1px solid rgba(255,107,53,0.15);
+      border-radius: 9999px;
+      padding: 0.625rem 1.25rem;
+      font-size: 0.9rem; font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    /* ── フロート ── */
+    @keyframes float-gentle {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+    .float { animation: float-gentle 4s ease-in-out infinite; }
+
+    /* ── バウンス ── */
+    @keyframes bounce-arrow {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(6px); }
+    }
+    .bounce-arrow { animation: bounce-arrow 2s ease-in-out infinite; }
+
+    /* ── フェードイン ── */
+    @keyframes fade-up {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up { animation: fade-up 0.6s ease-out both; }
+
+    /* ── 信頼バー ── */
+    .trust-bar {
+      background: linear-gradient(135deg, var(--secondary), #1FA99C);
+      color: #fff;
+    }
+
+    /* ── アプリセクション ── */
+    .app-section {
+      background: linear-gradient(135deg, #FFF0E6 0%, #E8F8F7 100%);
+    }
+
+    .feature-icon {
+      width: 48px; height: 48px;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-dots"></div>
+
+  <!-- ═══ HERO ═══ -->
+  <header class="min-h-[85vh] flex flex-col items-center justify-center px-6 py-16 text-center relative">
+    <div class="fade-up" style="animation-delay: 0.1s">
+      <p class="text-sm font-semibold tracking-wider mb-3" style="color: var(--secondary)">HABINOTE DIET TYPE QUIZ</p>
+      <h1 class="text-4xl md:text-6xl font-extrabold leading-tight mb-4">
+        あなたの<br class="md:hidden">
+        <span class="text-gradient">ダイエット習慣</span><br>
+        タイプは？
+      </h1>
+      <p class="text-lg md:text-xl mb-8 max-w-xl mx-auto" style="color: var(--text-secondary)">
+        4つの軸 × 16タイプで、あなたに合った<br class="md:hidden">ダイエットの続け方がわかります
+      </p>
+    </div>
+
+    <!-- 共感ポイント -->
+    <div class="flex flex-wrap justify-center gap-3 mb-10 fade-up" style="animation-delay: 0.3s">
+      <span class="empathy-chip">😩 ダイエットが続かない</span>
+      <span class="empathy-chip">🤔 自分に合う方法がわからない</span>
+      <span class="empathy-chip">💪 今度こそ変わりたい</span>
+    </div>
+
+    <div class="fade-up" style="animation-delay: 0.5s">
+      <a href="./diagnosis.html" class="cta-btn">
+        無料で診断する
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+      <p class="text-sm mt-4" style="color: var(--text-secondary)">約2〜3分 / 登録不要</p>
+    </div>
+
+    <!-- マスコット -->
+    <div class="mt-10 float fade-up" style="animation-delay: 0.7s">
+      <img src="./assets/images/mascot_excited.png" alt="HABINOTEマスコット" class="w-28 h-28 mx-auto" loading="lazy">
+    </div>
+
+    <!-- スクロールヒント -->
+    <div class="absolute bottom-8 left-1/2 -translate-x-1/2 bounce-arrow">
+      <svg width="24" height="24" fill="none" stroke="var(--text-secondary)" stroke-width="2" viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+    </div>
+  </header>
+
+  <!-- ═══ 4つの軸 ═══ -->
+  <section class="px-6 py-16 max-w-5xl mx-auto">
+    <h2 class="text-2xl md:text-3xl font-bold text-center mb-3">
+      <span class="text-gradient-teal">4つの軸</span>×<span class="text-gradient">16タイプ</span>
+    </h2>
+    <p class="text-center mb-10" style="color: var(--text-secondary)">あなたのダイエット習慣を4つの次元で分析します</p>
+
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12">
+      <div class="type-card text-center">
+        <p class="text-2xl mb-2">🏃 vs 🍽️</p>
+        <p class="font-bold text-sm">運動派 or 食事派</p>
+        <p class="text-xs mt-1" style="color: var(--text-secondary)">体を動かす？食事を整える？</p>
+      </div>
+      <div class="type-card text-center">
+        <p class="text-2xl mb-2">📋 vs 🌊</p>
+        <p class="font-bold text-sm">計画型 or 柔軟型</p>
+        <p class="text-xs mt-1" style="color: var(--text-secondary)">スケジュール派？直感派？</p>
+      </div>
+      <div class="type-card text-center">
+        <p class="text-2xl mb-2">🔥 vs 🌸</p>
+        <p class="font-bold text-sm">ストイック or ゆるふわ</p>
+        <p class="text-xs mt-1" style="color: var(--text-secondary)">追い込む？楽しむ？</p>
+      </div>
+      <div class="type-card text-center">
+        <p class="text-2xl mb-2">👥 vs 🧘</p>
+        <p class="font-bold text-sm">チーム派 or マイペース</p>
+        <p class="text-xs mt-1" style="color: var(--text-secondary)">みんなで？一人で？</p>
+      </div>
+    </div>
+
+    <h3 class="text-xl font-bold text-center mb-6">16タイプのキャラたち</h3>
+    <div class="grid grid-cols-4 md:grid-cols-8 gap-3">
+      <div class="text-center"><img src="./assets/images/characters/evo/48evo.png" alt="ガオまじめ" class="w-14 h-14 mx-auto mb-1" loading="lazy"><p class="text-[10px] font-bold leading-tight">鉄壁<br>キャプテン</p></div>
+      <div class="text-center"><img src="./assets/images/characters/evo/8evo.png" alt="ムキぴよ" class="w-14 h-14 mx-auto mb-1" loading="lazy"><p class="text-[10px] font-bold leading-tight">孤高の<br>トレーナー</p></div>
+      <div class="text-center"><img src="./assets/images/characters/evo/1evo.png" alt="ダッシュまる" class="w-14 h-14 mx-auto mb-1" loading="lazy"><p class="text-[10px] font-bold leading-tight">みんなで<br>ランナー</p></div>
+      <div class="text-center"><img src="./assets/images/characters/evo/36evo.png" alt="カメじろう" class="w-14 h-14 mx-auto mb-1" loading="lazy"><p class="text-[10px] font-bold leading-tight">マイペース<br>ウォーカー</p></div>
+      <div class="text-center"><img src="./assets/images/characters/evo/9evo.png" alt="ゴリぱわ" class="w-14 h-14 mx-auto mb-1" loading="lazy"><p class="text-[10px] font-bold leading-tight">パワフル<br>ファイター</p></div>
+      <div class="text-center"><img src="./assets/images/characters/evo/3evo.png" alt="ソラタカ" class="w-14 h-14 mx-auto mb-1" loading="lazy"><p class="text-[10px] font-bold leading-tight">一匹狼<br>アスリート</p></div>
+      <div class="text-center"><img src="./assets/images/characters/evo/42evo.png" alt="ひらりん" class="w-14 h-14 mx-auto mb-1" loading="lazy"><p class="text-[10px] font-bold leading-tight">エンジョイ<br>スポーツ</p></div>
+      <div class="text-center"><img src="./assets/images/characters/evo/6evo.png" alt="コケぴよ" class="w-14 h-14 mx-auto mb-1" loading="lazy"><p class="text-[10px] font-bold leading-tight">のんびり<br>お散歩</p></div>
+      <div class="text-center"><img src="./assets/images/characters/evo/15evo.png" alt="シェフにゃん" class="w-14 h-14 mx-auto mb-1" loading="lazy"><p class="text-[10px] font-bold leading-tight">栄養管理<br>マスター</p></div>
+      <div class="text-center"><img src="./assets/images/characters/evo/16evo.png" alt="ふくろう博士" class="w-14 h-14 mx-auto mb-1" loading="lazy"><p class="text-[10px] font-bold leading-tight">分析<br>研究者</p></div>
+      <div class="text-center"><img src="./assets/images/characters/evo/20evo.png" alt="くっきぃ" class="w-14 h-14 mx-auto mb-1" loading="lazy"><p class="text-[10px] font-bold leading-tight">ヘルシー<br>シェア</p></div>
+      <div class="text-center"><img src="./assets/images/characters/evo/35evo.png" alt="こつこつん" class="w-14 h-14 mx-auto mb-1" loading="lazy"><p class="text-[10px] font-bold leading-tight">コツコツ<br>記録</p></div>
+      <div class="text-center"><img src="./assets/images/characters/evo/22evo.png" alt="しょくりゅう" class="w-14 h-14 mx-auto mb-1" loading="lazy"><p class="text-[10px] font-bold leading-tight">ストイック<br>グルメ</p></div>
+      <div class="text-center"><img src="./assets/images/characters/evo/30evo.png" alt="ぷるしず" class="w-14 h-14 mx-auto mb-1" loading="lazy"><p class="text-[10px] font-bold leading-tight">インナー<br>ケア</p></div>
+      <div class="text-center"><img src="./assets/images/characters/evo/17evo.png" alt="ぺろりん" class="w-14 h-14 mx-auto mb-1" loading="lazy"><p class="text-[10px] font-bold leading-tight">ゆる<br>ヘルシー</p></div>
+      <div class="text-center"><img src="./assets/images/characters/evo/23evo.png" alt="ねむくま" class="w-14 h-14 mx-auto mb-1" loading="lazy"><p class="text-[10px] font-bold leading-tight">おうち<br>リカバリー</p></div>
+    </div>
+  </section>
+
+  <!-- ═══ こんな人におすすめ ═══ -->
+  <section class="px-6 py-16" style="background: linear-gradient(180deg, transparent, rgba(255,107,53,0.04))">
+    <div class="max-w-3xl mx-auto">
+      <h2 class="text-2xl md:text-3xl font-bold text-center mb-10">
+        こんな<span class="text-gradient">お悩み</span>ありませんか？
+      </h2>
+      <div class="space-y-4">
+        <div class="flex items-start gap-4 bg-white rounded-xl p-5 shadow-sm">
+          <span class="text-2xl flex-shrink-0">😫</span>
+          <div>
+            <p class="font-bold">いつも3日坊主で終わる</p>
+            <p class="text-sm mt-1" style="color: var(--text-secondary)">あなたに合わない方法を選んでいるだけかも。タイプ別に「続く方法」がわかります。</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-4 bg-white rounded-xl p-5 shadow-sm">
+          <span class="text-2xl flex-shrink-0">🍽️</span>
+          <div>
+            <p class="font-bold">食事制限？運動？何が正解かわからない</p>
+            <p class="text-sm mt-1" style="color: var(--text-secondary)">食事派・運動派・バランス派…あなたの性格に合ったアプローチを診断します。</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-4 bg-white rounded-xl p-5 shadow-sm">
+          <span class="text-2xl flex-shrink-0">📉</span>
+          <div>
+            <p class="font-bold">最初は頑張れるのに途中で挫折する</p>
+            <p class="text-sm mt-1" style="color: var(--text-secondary)">挫折パターンもタイプで違います。あなた専用の「つまずき対策」をお伝えします。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ 診断CTA ═══ -->
+  <section class="px-6 py-16 text-center">
+    <div class="max-w-2xl mx-auto">
+      <img src="./assets/images/mascot_cheering.png" alt="マスコット" class="w-24 h-24 mx-auto mb-6 float" loading="lazy">
+      <h2 class="text-2xl md:text-3xl font-bold mb-4">
+        さっそく診断してみよう！
+      </h2>
+      <p class="mb-8" style="color: var(--text-secondary)">約2〜3分であなたのダイエット習慣タイプがわかります</p>
+      <a href="./diagnosis.html" class="cta-btn text-lg">
+        無料で診断する
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+  </section>
+
+  <!-- ═══ アプリ紹介 ═══ -->
+  <section class="app-section px-6 py-16">
+    <div class="max-w-4xl mx-auto">
+      <p class="text-sm font-semibold text-center mb-2" style="color: var(--primary)">🎉 事前登録受付中</p>
+      <h2 class="text-2xl md:text-3xl font-bold text-center mb-3">
+        診断結果を<span class="text-gradient">毎日の習慣</span>に
+      </h2>
+      <p class="text-center mb-10" style="color: var(--text-secondary)">
+        HABINOTEアプリで、あなたのタイプに合ったダイエットを楽しく続けよう
+      </p>
+
+      <div class="grid md:grid-cols-3 gap-6">
+        <div class="bg-white rounded-xl p-6 shadow-sm">
+          <div class="feature-icon mb-4" style="background: rgba(255,107,53,0.1)">🍽️</div>
+          <h3 class="font-bold mb-2">食事・運動・睡眠を記録</h3>
+          <p class="text-sm" style="color: var(--text-secondary)">まとめて検索で30秒で記録完了。面倒な食事管理が簡単に。</p>
+        </div>
+        <div class="bg-white rounded-xl p-6 shadow-sm">
+          <div class="feature-icon mb-4" style="background: rgba(46,196,182,0.1)">🥚</div>
+          <h3 class="font-bold mb-2">58体のキャラを収集</h3>
+          <p class="text-sm" style="color: var(--text-secondary)">健康習慣を続けるとキャラが孵化！コレクション要素でモチベUP。</p>
+        </div>
+        <div class="bg-white rounded-xl p-6 shadow-sm">
+          <div class="feature-icon mb-4" style="background: rgba(255,209,102,0.1)">🏆</div>
+          <h3 class="font-bold mb-2">60種以上の実績バッジ</h3>
+          <p class="text-sm" style="color: var(--text-secondary)">小さな達成を積み重ねるゲーム感覚。気づけば習慣化。</p>
+        </div>
+      </div>
+
+      <div class="text-center mt-10">
+        <p class="text-sm font-semibold mb-3" style="color: var(--text-primary)">事前登録で限定キャラ＆500XPプレゼント！</p>
+        <a href="https://lin.ee/trMb8mH" target="_blank" rel="noopener" class="cta-btn">
+          🎁 LINEで事前登録する（無料）
+        </a>
+        <p class="text-xs mt-3" style="color: var(--text-secondary)">LINEで友だち追加するだけ！</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ フッター ═══ -->
+  <footer class="px-6 py-8 text-center text-sm" style="color: var(--text-secondary)">
+    <p>HABINOTE - ダイエットが"続く"習慣化アプリ</p>
+    <p class="mt-1">&copy; 2026 HABINOTE All rights reserved.</p>
+  </footer>
+</body>
+</html>
